@@ -1,0 +1,25 @@
+# Virtual environment — don't push (too big, ~500MB)
+venv/
+
+# Secrets — never push passwords!
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# HuggingFace model cache — too big (~250MB)
+.cache/
+
+# VS Code settings
+.vscode/
+
+# Alembic temp files
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+
+alembic.ini
