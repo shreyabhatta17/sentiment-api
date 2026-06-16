@@ -14,6 +14,13 @@ class Batch(Base):
 
     analyses = relationship("Analysis", back_populates="batch")
 
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email = Column(String, unique=True, nullable=False)
+    hashed_password = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 class Analysis(Base):
     __tablename__ = "analyses"
@@ -27,3 +34,4 @@ class Analysis(Base):
     deleted_at = Column(DateTime, nullable=True, default=None)
 
     batch = relationship("Batch", back_populates="analyses")
+

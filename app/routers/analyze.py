@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from datetime import date, datetime
 from typing import Optional
 import uuid
+from app.auth import get_current_user
+from app.models import User
 
 from app.database import get_db
 from app.models import Analysis, Batch
@@ -22,7 +24,7 @@ router = APIRouter()
 
 # ── POST /analyze ────────────────────────────────────────
 @router.post("/analyze", response_model=AnalysisResponse, status_code=201)
-def analyze_text(request: AnalyzeRequest, db: Session = Depends(get_db)):
+def analyze_text(request: AnalyzeRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if not request.text.strip():
         raise HTTPException(status_code=400, detail="Text cannot be empty")
 
@@ -52,7 +54,7 @@ def analyze_text(request: AnalyzeRequest, db: Session = Depends(get_db)):
 
 # ── POST /analyze/batch ──────────────────────────────────
 @router.post("/analyze/batch", response_model=BatchAnalyzeResponse, status_code=201)
-def analyze_batch(request: BatchAnalyzeRequest, db: Session = Depends(get_db)):
+def analyze_batch(request: BatchAnalyzeRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if len(request.texts) > 50:
         raise HTTPException(
             status_code=422,
@@ -97,7 +99,7 @@ def analyze_batch(request: BatchAnalyzeRequest, db: Session = Depends(get_db)):
 
 # ── GET /analyses/export ─────────────────────────────────
 @router.get("/analyses/export")
-def export_analyses(format: str = Query("csv"), db: Session = Depends(get_db)):
+def export_analyses(format: str = Query("csv"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     if format != "csv":
         raise HTTPException(status_code=400, detail="Only csv format is supported")
 
@@ -157,7 +159,7 @@ def export_analyses(format: str = Query("csv"), db: Session = Depends(get_db)):
 
 # ── GET /analyses/{id} ───────────────────────────────────
 @router.get("/analyses/{id}", response_model=AnalysisResponse, status_code=200)
-def get_analysis(id: uuid.UUID, db: Session = Depends(get_db)):
+def get_analysis(id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     analysis = db.query(Analysis).filter(
         Analysis.id == id,
         Analysis.deleted_at == None
@@ -188,7 +190,8 @@ def list_analyses(
     min_confidence: Optional[float] = Query(None),
     limit: int = Query(20),
     offset: int = Query(0),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+     current_user: User = Depends(get_current_user)
 ):
     query = db.query(Analysis).filter(Analysis.deleted_at == None)
 
@@ -226,7 +229,7 @@ def list_analyses(
 
 # ── DELETE /analyses/{id} ────────────────────────────────
 @router.delete("/analyses/{id}", response_model=DeleteResponse, status_code=200)
-def delete_analysis(id: uuid.UUID, db: Session = Depends(get_db)):
+def delete_analysis(id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     analysis = db.query(Analysis).filter(
         Analysis.id == id,
         Analysis.deleted_at == None

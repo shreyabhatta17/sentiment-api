@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 import uuid
+from app.auth import get_current_user
+from app.models import User
 
 from app.database import get_db
 from app.models import Batch, Analysis
@@ -12,7 +14,7 @@ router = APIRouter()
 
 # ── GET /batches/{id}/summary ────────────────────────────
 @router.get("/batches/{id}/summary", response_model=BatchSummaryResponse, status_code=200)
-def get_batch_summary(id: uuid.UUID, db: Session = Depends(get_db)):
+def get_batch_summary(id: uuid.UUID, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     # Check batch exists
     batch = db.query(Batch).filter(Batch.id == id).first()
     if not batch:

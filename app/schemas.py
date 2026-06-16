@@ -73,3 +73,19 @@ class JobStatusResponse(BaseModel):
     job_id: uuid.UUID
     status: str
     result: Optional[AnalysisResponse] = None
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+class UserResponse(BaseModel):
+    id: uuid.UUID
+    email: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

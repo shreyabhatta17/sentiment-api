@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.database import engine, Base
 from app.routers import analyze, batches
+from app.routers import auth
 
 Base.metadata.create_all(bind=engine)
 
@@ -10,10 +11,11 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# In-memory job store — stores background job results
-# { job_id: { "status": "pending/done", "result": {...} } }
+# In-memory job store
 job_store = {}
 
+# Register routers
+app.include_router(auth.router)
 app.include_router(analyze.router)
 app.include_router(batches.router)
 
